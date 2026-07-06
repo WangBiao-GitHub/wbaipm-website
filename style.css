@@ -641,15 +641,8 @@ body {
 /* ==================== ICP 备案号 ==================== */
 
 .icp-footer {
-  position: absolute;
-  bottom: 2.78vh;
-  width: 100%;
-  text-align: center;
-  z-index: 1000;
-  font: clamp(12px, 1.09vw, 14px)/1.4 system-ui, sans-serif;
+  display: none !important;
 }
-
-.icp-footer a { color: #888; text-decoration: none; }
 
 /* ==================== 移动端适配 ==================== */
 

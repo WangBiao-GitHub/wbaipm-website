@@ -25,9 +25,6 @@
     </section>
 
     <section class="left-section" aria-label="快捷操作">
-      <button class="image-button info-button" id="info-button" type="button" aria-label="切换背景音乐">
-        <img src="images/info.png" alt="" class="info-image" id="info-image">
-      </button>
       <button class="image-button wechat-button" id="wechat-button" type="button" aria-label="显示微信二维码">
         <img src="images/wechat.png" alt="微信" class="wechat-image">
       </button>
@@ -75,34 +72,11 @@
       </nav>
     </section>
 
-    <section class="bottom-section" aria-hidden="true">
-      <img src="images/zuuoxia.png" alt="" class="zuuoxia-image">
-      <img src="images/youxia.png" alt="" class="youxia-image">
-    </section>
-
   </main>
 
-  <audio id="background-music" loop autoplay>
-    <source src="mp3/Beginning_2.ogg.mp3" type="audio/mpeg">
-  </audio>
-
   <script>
-    const infoButton = document.getElementById('info-button');
-    const infoImage = document.getElementById('info-image');
-    const music = document.getElementById('background-music');
     const wechatButton = document.getElementById('wechat-button');
     const qrPopup = document.getElementById('wechat-qrcode-popup');
-    let infoToggled = false;
-
-    music.volume = 0.4;
-    music.play().catch(() => {});
-
-    infoButton.addEventListener('click', () => {
-      infoToggled = !infoToggled;
-      infoImage.src = infoToggled ? 'images/info copy.png' : 'images/info.png';
-      if (infoToggled) music.pause();
-      else music.play().catch(() => {});
-    });
 
     const setQrVisible = (visible) => {
       qrPopup.classList.toggle('visible', visible);
