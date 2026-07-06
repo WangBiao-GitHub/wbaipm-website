@@ -1,24 +1,50 @@
-/**
- * 数字时钟 — HH:MM:SS 格式，冒号闪烁
- */
 (function() {
   'use strict';
 
-  var clockEl = document.getElementById('clock');
-  if (!clockEl) return;
+  var timeElm = document.getElementById('time');
+  if (!timeElm) return;
 
-  function pad(n) {
-    return n < 10 ? '0' + n : '' + n;
+  var doc = document.documentElement;
+  var clientWidth = doc.clientWidth;
+  var clientHeight = doc.clientHeight;
+
+  function pad(val) {
+    return val < 10 ? '0' + val : val;
   }
 
-  function update() {
-    var now = new Date();
-    var h = pad(now.getHours());
-    var m = pad(now.getMinutes());
-    var s = pad(now.getSeconds());
-    clockEl.innerHTML = h + '<span class="colon">:</span>' + m + '<span class="colon">:</span>' + s;
+  // 每秒更新时间
+  var time$ = Rx.Observable.interval(1000).map(function () {
+    var time = new Date();
+    return {
+      hours: time.getHours(),
+      minutes: time.getMinutes(),
+      seconds: time.getSeconds()
+    };
+  }).subscribe(function (t) {
+    timeElm.setAttribute('data-hours', pad(t.hours));
+    timeElm.setAttribute('data-minutes', pad(t.minutes));
+    timeElm.setAttribute('data-seconds', pad(t.seconds));
+  });
+
+  // 鼠标追踪 → 3D 旋转
+  function updateSize() {
+    clientWidth = doc.clientWidth;
+    clientHeight = doc.clientHeight;
   }
 
-  update();
-  setInterval(update, 1000);
+  var mouse$ = Rx.Observable.fromEvent(document, 'mousemove').map(function (e) {
+    return {
+      x: (clientWidth / 2 - e.clientX) / clientWidth,
+      y: (clientHeight / 2 - e.clientY) / clientHeight
+    };
+  });
+
+  RxCSS({
+    mouse: RxCSS.animationFrame.withLatestFrom(mouse$, function (_, m) {
+      return m;
+    }).scan(RxCSS.lerp(0.2))
+  }, timeElm);
+
+  // resize 响应
+  window.addEventListener('resize', updateSize);
 })();
