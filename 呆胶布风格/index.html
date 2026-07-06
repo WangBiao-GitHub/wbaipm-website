@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#dce8e7">
+  <title>Hi WB</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <div id="large-header" class="large-header">
+      <canvas id="demo-canvas"></canvas>
+    </div>
+
+    <section class="top-section" aria-label="时钟">
+      <div class="time" id="time" data-hours="" data-minutes="" data-seconds="">
+        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
+      </div>
+    </section>
+
+    <section class="left-section" aria-label="快捷操作">
+      <button class="image-button info-button" id="info-button" type="button" aria-label="切换背景音乐">
+        <img src="images/info.png" alt="" class="info-image" id="info-image">
+      </button>
+      <button class="image-button wechat-button" id="wechat-button" type="button" aria-label="显示微信二维码">
+        <img src="images/wechat.png" alt="微信" class="wechat-image">
+      </button>
+      <div id="wechat-qrcode-popup" class="qrcode-popup" aria-hidden="true">
+        <img src="images/wechatcode.jpg" alt="微信二维码" class="qrcode-image">
+      </div>
+    </section>
+
+    <section class="right-section" aria-label="个人信息">
+      <div class="xingxiang-section">
+        <span class="name-text">WB</span>
+        <img src="images/role.png" alt="角色信息" class="role-image">
+      </div>
+      <a class="email-link" href="mailto:3307354127@qq.com" aria-label="发送邮件至 3307354127@qq.com">
+        <img src="images/email.png" alt="Email" class="email-image">
+      </a>
+    </section>
+
+    <section class="center-section" aria-label="个人链接">
+      <nav class="list-section">
+        <a class="list-item" href="https://www.yuque.com/hijiaobu" target="_blank" rel="noopener noreferrer" aria-label="自媒体">
+          <img src="images/L.png" alt="" class="list-item-L">
+          <span class="list-item-C"></span>
+          <img src="images/R.png" alt="" class="list-item-R">
+          <span class="list-item-text">自媒体</span>
+        </a>
+        <a class="list-item" href="https://docs.qq.com/space/DSmhPdWptYVZTb0pX" target="_blank" rel="noopener noreferrer" aria-label="资料库">
+          <img src="images/L.png" alt="" class="list-item-L">
+          <span class="list-item-C"></span>
+          <img src="images/R.png" alt="" class="list-item-R">
+          <span class="list-item-text">资料库</span>
+        </a>
+        <a class="list-item dark" href="https://github.com/CrazyGoudanli" target="_blank" rel="noopener noreferrer" aria-label="杂物间">
+          <img src="images/zL.png" alt="" class="list-item-L">
+          <span class="list-item-C"></span>
+          <img src="images/zR.png" alt="" class="list-item-R">
+          <span class="list-item-text">杂物间</span>
+        </a>
+        <a class="list-item" href="https://space.bilibili.com/1390202" target="_blank" rel="noopener noreferrer" aria-label="创意工坊">
+          <img src="images/L.png" alt="" class="list-item-L">
+          <span class="list-item-C"></span>
+          <img src="images/R.png" alt="" class="list-item-R">
+          <span class="list-item-text">创意工坊</span>
+        </a>
+      </nav>
+    </section>
+
+    <section class="bottom-section" aria-hidden="true">
+      <img src="images/zuuoxia.png" alt="" class="zuuoxia-image">
+      <img src="images/youxia.png" alt="" class="youxia-image">
+    </section>
+
+  </main>
+
+  <audio id="background-music" loop autoplay>
+    <source src="mp3/Beginning_2.ogg.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const infoButton = document.getElementById('info-button');
+    const infoImage = document.getElementById('info-image');
+    const music = document.getElementById('background-music');
+    const wechatButton = document.getElementById('wechat-button');
+    const qrPopup = document.getElementById('wechat-qrcode-popup');
+    let infoToggled = false;
+
+    music.volume = 0.4;
+    music.play().catch(() => {});
+
+    infoButton.addEventListener('click', () => {
+      infoToggled = !infoToggled;
+      infoImage.src = infoToggled ? 'images/info copy.png' : 'images/info.png';
+      if (infoToggled) music.pause();
+      else music.play().catch(() => {});
+    });
+
+    const setQrVisible = (visible) => {
+      qrPopup.classList.toggle('visible', visible);
+      qrPopup.setAttribute('aria-hidden', String(!visible));
+    };
+
+    wechatButton.addEventListener('mouseenter', () => setQrVisible(true));
+    wechatButton.addEventListener('mouseleave', () => setQrVisible(false));
+    wechatButton.addEventListener('focus', () => setQrVisible(true));
+    wechatButton.addEventListener('blur', () => setQrVisible(false));
+    qrPopup.addEventListener('mouseleave', () => setQrVisible(false));
+  </script>
+
+  <script>
+    window.difyChatbotConfig = {
+      token: 'kE8eab3KKNpQLh6A',
+      inputs: {},
+      systemVariables: {},
+      userVariables: {}
+    };
+  </script>
+  <script
+    src="https://udify.app/embed.min.js"
+    id="kE8eab3KKNpQLh6A"
+    defer>
+  </script>
+  <style>
+    #dify-chatbot-bubble-button {
+      background-color: #1C64F2 !important;
+    }
+
+    #dify-chatbot-bubble-window {
+      width: 24rem !important;
+      height: 40rem !important;
+    }
+  </style>
+  <script src="js/rAF.js"></script>
+  <script src="js/TweenLite.min.js"></script>
+  <script src="js/EasePack.min.js"></script>
+  <script src="js/demo-1.js"></script>
+  <script src="js/Rx.min.js"></script>
+  <script src="js/rxcss.min.js"></script>
+  <script src="js/clock.js"></script>
+</body>
+</html>
