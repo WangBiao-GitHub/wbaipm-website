@@ -3,93 +3,87 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#dce8e7">
+  <meta name="theme-color" content="#0B1020">
   <title>Hi WB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-theme="night">
+
+  <canvas id="bg-canvas"></canvas>
+
   <main class="container">
-    <div id="large-header" class="large-header">
-      <canvas id="demo-canvas"></canvas>
-    </div>
 
-    <section class="top-section" aria-label="时钟">
-      <div class="time" id="time" data-hours="" data-minutes="" data-seconds="">
-        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
-        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
-        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
-        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
-        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
-        <div class="digit"><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div></div>
-      </div>
+    <!-- Hero: 时钟 -->
+    <section class="hero">
+      <div class="clock" id="clock">00:00:00</div>
+      <p class="subtitle" id="subtitle">WELCOME TO MY SITE</p>
     </section>
 
-    <section class="left-section" aria-label="快捷操作">
-      <button class="image-button wechat-button" id="wechat-button" type="button" aria-label="显示微信二维码">
-        <img src="images/wechat.png" alt="微信" class="wechat-image">
-      </button>
-      <div id="wechat-qrcode-popup" class="qrcode-popup" aria-hidden="true">
-        <img src="images/wechatcode.jpg" alt="微信二维码" class="qrcode-image">
-      </div>
-    </section>
+    <!-- 中间区域：卡片 + 个人信息 + QR -->
+    <div class="middle-row">
 
-    <section class="right-section" aria-label="个人信息">
-      <div class="xingxiang-section">
-        <span class="name-text">WB</span>
-        <img src="images/role.png" alt="角色信息" class="role-image">
+      <!-- 左下角：联系方式 -->
+      <div class="contact-module" id="contact-module">
+        <button class="contact-trigger" id="contact-trigger" aria-label="显示联系方式">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Let's Connect</span>
+        </button>
+        <div class="qr-popup" id="qr-popup" aria-hidden="true">
+          <img src="images/wechatcode.jpg" alt="微信二维码" class="qr-image">
+        </div>
       </div>
-      <a class="email-link" href="mailto:3307354127@qq.com" aria-label="发送邮件至 3307354127@qq.com">
-        <img src="images/email.png" alt="Email" class="email-image">
-      </a>
-    </section>
 
-    <section class="center-section" aria-label="个人链接">
-      <nav class="list-section">
-        <a class="list-item" href="https://www.yuque.com/hijiaobu" target="_blank" rel="noopener noreferrer" aria-label="自媒体">
-          <img src="images/L.png" alt="" class="list-item-L">
-          <span class="list-item-C"></span>
-          <img src="images/R.png" alt="" class="list-item-R">
-          <span class="list-item-text">自媒体</span>
+      <!-- 中间：导航卡片 -->
+      <nav class="cards-grid">
+        <a class="card" href="https://www.yuque.com/hijiaobu" target="_blank" rel="noopener noreferrer">
+          <span class="card-icon">📁</span>
+          <span class="card-label">自媒体</span>
+          <span class="card-desc">Media</span>
         </a>
-        <a class="list-item" href="https://docs.qq.com/space/DSmhPdWptYVZTb0pX" target="_blank" rel="noopener noreferrer" aria-label="资料库">
-          <img src="images/L.png" alt="" class="list-item-L">
-          <span class="list-item-C"></span>
-          <img src="images/R.png" alt="" class="list-item-R">
-          <span class="list-item-text">资料库</span>
+        <a class="card" href="https://docs.qq.com/space/DSmhPdWptYVZTb0pX" target="_blank" rel="noopener noreferrer">
+          <span class="card-icon">🗂</span>
+          <span class="card-label">资料库</span>
+          <span class="card-desc">Archive</span>
         </a>
-        <a class="list-item dark" href="https://github.com/CrazyGoudanli" target="_blank" rel="noopener noreferrer" aria-label="杂物间">
-          <img src="images/zL.png" alt="" class="list-item-L">
-          <span class="list-item-C"></span>
-          <img src="images/zR.png" alt="" class="list-item-R">
-          <span class="list-item-text">杂物间</span>
+        <a class="card" href="https://github.com/CrazyGoudanli" target="_blank" rel="noopener noreferrer">
+          <span class="card-icon">📦</span>
+          <span class="card-label">杂物间</span>
+          <span class="card-desc">Collection</span>
         </a>
-        <a class="list-item" href="https://space.bilibili.com/1390202" target="_blank" rel="noopener noreferrer" aria-label="创意工坊">
-          <img src="images/L.png" alt="" class="list-item-L">
-          <span class="list-item-C"></span>
-          <img src="images/R.png" alt="" class="list-item-R">
-          <span class="list-item-text">创意工坊</span>
+        <a class="card" href="https://space.bilibili.com/1390202" target="_blank" rel="noopener noreferrer">
+          <span class="card-icon">💡</span>
+          <span class="card-label">创意工坊</span>
+          <span class="card-desc">Lab</span>
         </a>
       </nav>
-    </section>
+
+      <!-- 右侧：个人信息 -->
+      <aside class="profile-panel">
+        <div class="avatar">
+          <img src="images/role.png" alt="WB 头像" class="avatar-img">
+        </div>
+        <h2 class="profile-name">WB</h2>
+        <p class="profile-bio" id="bio">探索 · 记录 · 创造</p>
+        <div class="profile-links">
+          <a class="profile-link email" href="mailto:3307354127@qq.com" aria-label="发送邮件">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 4-10 8L2 4"/></svg>
+            <span>Email</span>
+          </a>
+          <a class="profile-link github" href="https://github.com/CrazyGoudanli" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </aside>
+
+    </div>
 
   </main>
 
-  <script>
-    const wechatButton = document.getElementById('wechat-button');
-    const qrPopup = document.getElementById('wechat-qrcode-popup');
-
-    const setQrVisible = (visible) => {
-      qrPopup.classList.toggle('visible', visible);
-      qrPopup.setAttribute('aria-hidden', String(!visible));
-    };
-
-    wechatButton.addEventListener('mouseenter', () => setQrVisible(true));
-    wechatButton.addEventListener('mouseleave', () => setQrVisible(false));
-    wechatButton.addEventListener('focus', () => setQrVisible(true));
-    wechatButton.addEventListener('blur', () => setQrVisible(false));
-    qrPopup.addEventListener('mouseleave', () => setQrVisible(false));
-  </script>
-
+  <!-- Dify Chatbot -->
   <script>
     window.difyChatbotConfig = {
       token: 'kE8eab3KKNpQLh6A',
@@ -98,27 +92,16 @@
       userVariables: {}
     };
   </script>
-  <script
-    src="https://udify.app/embed.min.js"
-    id="kE8eab3KKNpQLh6A"
-    defer>
-  </script>
+  <script src="https://udify.app/embed.min.js" id="kE8eab3KKNpQLh6A" defer></script>
   <style>
-    #dify-chatbot-bubble-button {
-      background-color: #1C64F2 !important;
-    }
-
-    #dify-chatbot-bubble-window {
-      width: 24rem !important;
-      height: 40rem !important;
-    }
+    #dify-chatbot-bubble-button { background-color: #1C64F2 !important; }
+    #dify-chatbot-bubble-window { width: 24rem !important; height: 40rem !important; }
   </style>
-  <script src="js/rAF.js"></script>
+
   <script src="js/TweenLite.min.js"></script>
   <script src="js/EasePack.min.js"></script>
-  <script src="js/demo-1.js"></script>
-  <script src="js/Rx.min.js"></script>
-  <script src="js/rxcss.min.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/background.js"></script>
   <script src="js/clock.js"></script>
 </body>
 </html>

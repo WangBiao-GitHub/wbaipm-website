@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm /Users/a123/Desktop/wbaipm-website/js/demo-1.js /Users/a123/Desktop/wbaipm-website/js/Rx.min.js /Users/a123/Desktop/wbaipm-website/js/rxcss.min.js /Users/a123/Desktop/wbaipm-website/js/rAF.js && echo \"deleted\")"
+    ],
+    "additionalDirectories": [
+      "/Users/a123/Desktop/wbaipm-website/js"
+    ]
+  }
+}
