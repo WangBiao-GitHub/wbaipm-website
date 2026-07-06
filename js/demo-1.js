@@ -22,10 +22,10 @@
 
         // create points
         points = [];
-        for(var x = 0; x < width; x = x + width/175) {
-            for(var y = 0; y < height; y = y + height/175) {
-                var px = x + Math.random()*width/175;
-                var py = y + Math.random()*height/175;
+        for(var x = 0; x < width; x = x + width/40) {
+            for(var y = 0; y < height; y = y + height/40) {
+                var px = x + Math.random()*width/40;
+                var py = y + Math.random()*height/40;
                 var p = {x: px, originX: px, y: py, originY: py };
                 points.push(p);
             }
@@ -39,7 +39,7 @@
                 var p2 = points[j]
                 if(!(p1 == p2)) {
                     var placed = false;
-                    for(var k = 0; k < 5; k++) {
+                    for(var k = 0; k < 2; k++) {
                         if(!placed) {
                             if(closest[k] == undefined) {
                                 closest[k] = p2;
@@ -48,7 +48,7 @@
                         }
                     }
 
-                    for(var k = 0; k < 5; k++) {
+                    for(var k = 0; k < 2; k++) {
                         if(!placed) {
                             if(getDistance(p1, p2) < getDistance(p1, closest[k])) {
                                 closest[k] = p2;
@@ -117,15 +117,15 @@
             ctx.clearRect(0,0,width,height);
             for(var i in points) {
                 // detect points in range
-                if(Math.abs(getDistance(target, points[i])) < 300) {
-                    points[i].active = 0.25;
-                    points[i].circle.active = 0.5;
-                } else if(Math.abs(getDistance(target, points[i])) < 1200) {
-                    points[i].active = 0.08;
-                    points[i].circle.active = 0.2;
-                } else if(Math.abs(getDistance(target, points[i])) < 2400) {
-                    points[i].active = 0.02;
-                    points[i].circle.active = 0.06;
+                if(Math.abs(getDistance(target, points[i])) < 200) {
+                    points[i].active = 0.2;
+                    points[i].circle.active = 0.4;
+                } else if(Math.abs(getDistance(target, points[i])) < 800) {
+                    points[i].active = 0.06;
+                    points[i].circle.active = 0.15;
+                } else if(Math.abs(getDistance(target, points[i])) < 1600) {
+                    points[i].active = 0.01;
+                    points[i].circle.active = 0.04;
                 } else {
                     points[i].active = 0;
                     points[i].circle.active = 0;
