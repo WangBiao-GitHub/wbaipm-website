@@ -46,38 +46,375 @@ body {
   height: 42.04%;
 }
 
-.maxtitle-text {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  margin: 0;
-  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  font-size: clamp(32px, 5.56vw, 80px);
-  font-weight: 900;
-  color: #fff;
-  letter-spacing: .08em;
-  white-space: nowrap;
-  text-shadow: 0 0 20px rgba(255,255,255,.3), 0 0 40px rgba(255,255,255,.15);
-  -webkit-font-smoothing: antialiased;
+/* ==================== 3D 霓虹数字时钟 ==================== */
+
+:root {
+  --mouse-x: 0;
+  --mouse-y: 0;
 }
 
-.minititle-text {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  margin-left: 24.99vw;
-  margin-top: 4.96vh;
-  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  font-size: clamp(14px, 1.82vw, 26px);
-  font-weight: 500;
-  color: rgba(255,255,255,.85);
-  letter-spacing: .15em;
-  white-space: nowrap;
-  text-shadow: 0 0 10px rgba(255,255,255,.2);
-  -webkit-font-smoothing: antialiased;
+.time {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(20px) rotateX(calc(var(--mouse-y) * 30deg)) rotateY(calc(var(--mouse-x) * 30deg));
+  transform-style: preserve-3d;
+  perspective: 1000px;
 }
+
+.digit {
+  height: 18vmin;
+  width: 9vmin;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  margin: 0 0.8rem;
+  transition: transform 1s cubic-bezier(0.5, 0, 0.5, 1);
+}
+
+.digit:hover {
+  transform: translateZ(2vmax);
+}
+
+.digit:nth-child(2), .digit:nth-child(4) {
+  margin-right: 2vmax;
+}
+
+.digit:nth-child(2):before, .digit:nth-child(2):after,
+.digit:nth-child(4):before, .digit:nth-child(4):after {
+  content: '';
+  background: white;
+  display: block;
+  position: absolute;
+  text-align: center;
+  width: 0.8vmax;
+  height: 0.8vmax;
+  left: calc(100% + 1.4vmax);
+  box-shadow: 0 0 0.6rem rgba(11,253,253,0.8), 0 0 1.5rem rgba(11,253,253,0.4), 0 0 3rem rgba(11,253,253,0.15);
+  animation: clockPulse 1s alternate cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.digit:nth-child(2):before, .digit:nth-child(4):before { top: 30%; }
+.digit:nth-child(2):after, .digit:nth-child(4):after { bottom: 30%; }
+
+@keyframes clockPulse {
+  to { opacity: 0.5; }
+}
+
+/* 数字段码 (7-segment) */
+
+.line {
+  position: absolute;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.line:before, .line:after {
+  content: '';
+  display: block;
+  position: absolute;
+  background: white;
+  transition: all 0.9s cubic-bezier(0.5, 0, 0.5, 1);
+  border-radius: 0.6ch;
+  box-shadow: 0 0 0.6rem rgba(11,253,253,0.8), 0 0 1.5rem rgba(11,253,253,0.4), 0 0 3rem rgba(11,253,253,0.15), inset 0 0 0.08vmin #0BFDFD;
+}
+
+.line:after {
+  transition-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+}
+
+/* 垂直段 (奇数) */
+.line:nth-child(2n-1) {
+  height: 50%;
+  width: 0.5vmin;
+}
+.line:nth-child(2n-1):before, .line:nth-child(2n-1):after {
+  height: calc(50% - 0.2vmin);
+  width: 100%;
+}
+.line:nth-child(2n-1):before {
+  top: 0.2vmin;
+  transform-origin: center top;
+}
+.line:nth-child(2n-1):after {
+  bottom: 0.2vmin;
+  transform-origin: center bottom;
+}
+
+/* 水平段 (偶数) */
+.line:nth-child(2n) {
+  width: 100%;
+  height: 0.5vmin;
+}
+.line:nth-child(2n):before, .line:nth-child(2n):after {
+  height: 100%;
+  width: calc(50% - 0.2vmin);
+}
+.line:nth-child(2n):before {
+  left: 0.2vmin;
+  transform-origin: left center;
+}
+.line:nth-child(2n):after {
+  right: 0.2vmin;
+  transform-origin: right center;
+}
+
+/* 7段位置:  top-h, top-l, top-r, mid-h, bot-l, bot-r, bot-h */
+.line:nth-child(1) { top: 0; left: 0; }        /* top-left */
+.line:nth-child(2) { top: 0; left: 0; }        /* top-horizontal */
+.line:nth-child(3) { top: 0; right: 0; }       /* top-right */
+.line:nth-child(4) { top: 50%; left: 0; }      /* mid-left */
+.line:nth-child(5) { top: 50%; left: 0; }      /* mid */
+.line:nth-child(6) { bottom: 0; left: 0; }     /* bottom-left */
+.line:nth-child(7) { top: 50%; right: 0; }     /* mid-right */
+
+/* ====== 数字 0 ====== */
+[data-hours^="0"] .digit:nth-child(1) :nth-child(4):before,
+[data-hours^="0"] .digit:nth-child(1) :nth-child(4):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-hours$="0"] .digit:nth-child(2) :nth-child(4):before,
+[data-hours$="0"] .digit:nth-child(2) :nth-child(4):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes^="0"] .digit:nth-child(3) :nth-child(4):before,
+[data-minutes^="0"] .digit:nth-child(3) :nth-child(4):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes$="0"] .digit:nth-child(4) :nth-child(4):before,
+[data-minutes$="0"] .digit:nth-child(4) :nth-child(4):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds^="0"] .digit:nth-child(5) :nth-child(4):before,
+[data-seconds^="0"] .digit:nth-child(5) :nth-child(4):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds$="0"] .digit:nth-child(6) :nth-child(4):before,
+[data-seconds$="0"] .digit:nth-child(6) :nth-child(4):after { opacity: 0.12; transform: translateZ(-4vmax); }
+
+/* ====== 数字 1 ====== */
+[data-hours^="1"] .digit:nth-child(1) :nth-child(1):before,
+[data-hours^="1"] .digit:nth-child(1) :nth-child(1):after,
+[data-hours^="1"] .digit:nth-child(1) :nth-child(2):before,
+[data-hours^="1"] .digit:nth-child(1) :nth-child(2):after,
+[data-hours^="1"] .digit:nth-child(1) :nth-child(4):before,
+[data-hours^="1"] .digit:nth-child(1) :nth-child(4):after,
+[data-hours^="1"] .digit:nth-child(1) :nth-child(5):before,
+[data-hours^="1"] .digit:nth-child(1) :nth-child(5):after,
+[data-hours^="1"] .digit:nth-child(1) :nth-child(6):before,
+[data-hours^="1"] .digit:nth-child(1) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-hours$="1"] .digit:nth-child(2) :nth-child(1):before,
+[data-hours$="1"] .digit:nth-child(2) :nth-child(1):after,
+[data-hours$="1"] .digit:nth-child(2) :nth-child(2):before,
+[data-hours$="1"] .digit:nth-child(2) :nth-child(2):after,
+[data-hours$="1"] .digit:nth-child(2) :nth-child(4):before,
+[data-hours$="1"] .digit:nth-child(2) :nth-child(4):after,
+[data-hours$="1"] .digit:nth-child(2) :nth-child(5):before,
+[data-hours$="1"] .digit:nth-child(2) :nth-child(5):after,
+[data-hours$="1"] .digit:nth-child(2) :nth-child(6):before,
+[data-hours$="1"] .digit:nth-child(2) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes^="1"] .digit:nth-child(3) :nth-child(1):before,
+[data-minutes^="1"] .digit:nth-child(3) :nth-child(1):after,
+[data-minutes^="1"] .digit:nth-child(3) :nth-child(2):before,
+[data-minutes^="1"] .digit:nth-child(3) :nth-child(2):after,
+[data-minutes^="1"] .digit:nth-child(3) :nth-child(4):before,
+[data-minutes^="1"] .digit:nth-child(3) :nth-child(4):after,
+[data-minutes^="1"] .digit:nth-child(3) :nth-child(5):before,
+[data-minutes^="1"] .digit:nth-child(3) :nth-child(5):after,
+[data-minutes^="1"] .digit:nth-child(3) :nth-child(6):before,
+[data-minutes^="1"] .digit:nth-child(3) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes$="1"] .digit:nth-child(4) :nth-child(1):before,
+[data-minutes$="1"] .digit:nth-child(4) :nth-child(1):after,
+[data-minutes$="1"] .digit:nth-child(4) :nth-child(2):before,
+[data-minutes$="1"] .digit:nth-child(4) :nth-child(2):after,
+[data-minutes$="1"] .digit:nth-child(4) :nth-child(4):before,
+[data-minutes$="1"] .digit:nth-child(4) :nth-child(4):after,
+[data-minutes$="1"] .digit:nth-child(4) :nth-child(5):before,
+[data-minutes$="1"] .digit:nth-child(4) :nth-child(5):after,
+[data-minutes$="1"] .digit:nth-child(4) :nth-child(6):before,
+[data-minutes$="1"] .digit:nth-child(4) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds^="1"] .digit:nth-child(5) :nth-child(1):before,
+[data-seconds^="1"] .digit:nth-child(5) :nth-child(1):after,
+[data-seconds^="1"] .digit:nth-child(5) :nth-child(2):before,
+[data-seconds^="1"] .digit:nth-child(5) :nth-child(2):after,
+[data-seconds^="1"] .digit:nth-child(5) :nth-child(4):before,
+[data-seconds^="1"] .digit:nth-child(5) :nth-child(4):after,
+[data-seconds^="1"] .digit:nth-child(5) :nth-child(5):before,
+[data-seconds^="1"] .digit:nth-child(5) :nth-child(5):after,
+[data-seconds^="1"] .digit:nth-child(5) :nth-child(6):before,
+[data-seconds^="1"] .digit:nth-child(5) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds$="1"] .digit:nth-child(6) :nth-child(1):before,
+[data-seconds$="1"] .digit:nth-child(6) :nth-child(1):after,
+[data-seconds$="1"] .digit:nth-child(6) :nth-child(2):before,
+[data-seconds$="1"] .digit:nth-child(6) :nth-child(2):after,
+[data-seconds$="1"] .digit:nth-child(6) :nth-child(4):before,
+[data-seconds$="1"] .digit:nth-child(6) :nth-child(4):after,
+[data-seconds$="1"] .digit:nth-child(6) :nth-child(5):before,
+[data-seconds$="1"] .digit:nth-child(6) :nth-child(5):after,
+[data-seconds$="1"] .digit:nth-child(6) :nth-child(6):before,
+[data-seconds$="1"] .digit:nth-child(6) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+
+/* ====== 数字 2 ====== */
+[data-hours^="2"] .digit:nth-child(1) :nth-child(1):before,
+[data-hours^="2"] .digit:nth-child(1) :nth-child(1):after,
+[data-hours^="2"] .digit:nth-child(1) :nth-child(7):before,
+[data-hours^="2"] .digit:nth-child(1) :nth-child(7):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-hours$="2"] .digit:nth-child(2) :nth-child(1):before,
+[data-hours$="2"] .digit:nth-child(2) :nth-child(1):after,
+[data-hours$="2"] .digit:nth-child(2) :nth-child(7):before,
+[data-hours$="2"] .digit:nth-child(2) :nth-child(7):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes^="2"] .digit:nth-child(3) :nth-child(1):before,
+[data-minutes^="2"] .digit:nth-child(3) :nth-child(1):after,
+[data-minutes^="2"] .digit:nth-child(3) :nth-child(7):before,
+[data-minutes^="2"] .digit:nth-child(3) :nth-child(7):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes$="2"] .digit:nth-child(4) :nth-child(1):before,
+[data-minutes$="2"] .digit:nth-child(4) :nth-child(1):after,
+[data-minutes$="2"] .digit:nth-child(4) :nth-child(7):before,
+[data-minutes$="2"] .digit:nth-child(4) :nth-child(7):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds^="2"] .digit:nth-child(5) :nth-child(1):before,
+[data-seconds^="2"] .digit:nth-child(5) :nth-child(1):after,
+[data-seconds^="2"] .digit:nth-child(5) :nth-child(7):before,
+[data-seconds^="2"] .digit:nth-child(5) :nth-child(7):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds$="2"] .digit:nth-child(6) :nth-child(1):before,
+[data-seconds$="2"] .digit:nth-child(6) :nth-child(1):after,
+[data-seconds$="2"] .digit:nth-child(6) :nth-child(7):before,
+[data-seconds$="2"] .digit:nth-child(6) :nth-child(7):after { opacity: 0.12; transform: translateZ(-4vmax); }
+
+/* ====== 数字 3 ====== */
+[data-hours$="3"] .digit:nth-child(2) :nth-child(1):before,
+[data-hours$="3"] .digit:nth-child(2) :nth-child(1):after,
+[data-hours$="3"] .digit:nth-child(2) :nth-child(5):before,
+[data-hours$="3"] .digit:nth-child(2) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes^="3"] .digit:nth-child(3) :nth-child(1):before,
+[data-minutes^="3"] .digit:nth-child(3) :nth-child(1):after,
+[data-minutes^="3"] .digit:nth-child(3) :nth-child(5):before,
+[data-minutes^="3"] .digit:nth-child(3) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes$="3"] .digit:nth-child(4) :nth-child(1):before,
+[data-minutes$="3"] .digit:nth-child(4) :nth-child(1):after,
+[data-minutes$="3"] .digit:nth-child(4) :nth-child(5):before,
+[data-minutes$="3"] .digit:nth-child(4) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds^="3"] .digit:nth-child(5) :nth-child(1):before,
+[data-seconds^="3"] .digit:nth-child(5) :nth-child(1):after,
+[data-seconds^="3"] .digit:nth-child(5) :nth-child(5):before,
+[data-seconds^="3"] .digit:nth-child(5) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds$="3"] .digit:nth-child(6) :nth-child(1):before,
+[data-seconds$="3"] .digit:nth-child(6) :nth-child(1):after,
+[data-seconds$="3"] .digit:nth-child(6) :nth-child(5):before,
+[data-seconds$="3"] .digit:nth-child(6) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+
+/* ====== 数字 4 ====== */
+[data-hours$="4"] .digit:nth-child(2) :nth-child(2):before,
+[data-hours$="4"] .digit:nth-child(2) :nth-child(2):after,
+[data-hours$="4"] .digit:nth-child(2) :nth-child(5):before,
+[data-hours$="4"] .digit:nth-child(2) :nth-child(5):after,
+[data-hours$="4"] .digit:nth-child(2) :nth-child(6):before,
+[data-hours$="4"] .digit:nth-child(2) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes^="4"] .digit:nth-child(3) :nth-child(2):before,
+[data-minutes^="4"] .digit:nth-child(3) :nth-child(2):after,
+[data-minutes^="4"] .digit:nth-child(3) :nth-child(5):before,
+[data-minutes^="4"] .digit:nth-child(3) :nth-child(5):after,
+[data-minutes^="4"] .digit:nth-child(3) :nth-child(6):before,
+[data-minutes^="4"] .digit:nth-child(3) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes$="4"] .digit:nth-child(4) :nth-child(2):before,
+[data-minutes$="4"] .digit:nth-child(4) :nth-child(2):after,
+[data-minutes$="4"] .digit:nth-child(4) :nth-child(5):before,
+[data-minutes$="4"] .digit:nth-child(4) :nth-child(5):after,
+[data-minutes$="4"] .digit:nth-child(4) :nth-child(6):before,
+[data-minutes$="4"] .digit:nth-child(4) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds^="4"] .digit:nth-child(5) :nth-child(2):before,
+[data-seconds^="4"] .digit:nth-child(5) :nth-child(2):after,
+[data-seconds^="4"] .digit:nth-child(5) :nth-child(5):before,
+[data-seconds^="4"] .digit:nth-child(5) :nth-child(5):after,
+[data-seconds^="4"] .digit:nth-child(5) :nth-child(6):before,
+[data-seconds^="4"] .digit:nth-child(5) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds$="4"] .digit:nth-child(6) :nth-child(2):before,
+[data-seconds$="4"] .digit:nth-child(6) :nth-child(2):after,
+[data-seconds$="4"] .digit:nth-child(6) :nth-child(5):before,
+[data-seconds$="4"] .digit:nth-child(6) :nth-child(5):after,
+[data-seconds$="4"] .digit:nth-child(6) :nth-child(6):before,
+[data-seconds$="4"] .digit:nth-child(6) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+
+/* ====== 数字 5 ====== */
+[data-hours$="5"] .digit:nth-child(2) :nth-child(3):before,
+[data-hours$="5"] .digit:nth-child(2) :nth-child(3):after,
+[data-hours$="5"] .digit:nth-child(2) :nth-child(5):before,
+[data-hours$="5"] .digit:nth-child(2) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes^="5"] .digit:nth-child(3) :nth-child(3):before,
+[data-minutes^="5"] .digit:nth-child(3) :nth-child(3):after,
+[data-minutes^="5"] .digit:nth-child(3) :nth-child(5):before,
+[data-minutes^="5"] .digit:nth-child(3) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes$="5"] .digit:nth-child(4) :nth-child(3):before,
+[data-minutes$="5"] .digit:nth-child(4) :nth-child(3):after,
+[data-minutes$="5"] .digit:nth-child(4) :nth-child(5):before,
+[data-minutes$="5"] .digit:nth-child(4) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds^="5"] .digit:nth-child(5) :nth-child(3):before,
+[data-seconds^="5"] .digit:nth-child(5) :nth-child(3):after,
+[data-seconds^="5"] .digit:nth-child(5) :nth-child(5):before,
+[data-seconds^="5"] .digit:nth-child(5) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds$="5"] .digit:nth-child(6) :nth-child(3):before,
+[data-seconds$="5"] .digit:nth-child(6) :nth-child(3):after,
+[data-seconds$="5"] .digit:nth-child(6) :nth-child(5):before,
+[data-seconds$="5"] .digit:nth-child(6) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+
+/* ====== 数字 6 ====== */
+[data-hours$="6"] .digit:nth-child(2) :nth-child(3):before,
+[data-hours$="6"] .digit:nth-child(2) :nth-child(3):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes^="6"] .digit:nth-child(3) :nth-child(3):before,
+[data-minutes^="6"] .digit:nth-child(3) :nth-child(3):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes$="6"] .digit:nth-child(4) :nth-child(3):before,
+[data-minutes$="6"] .digit:nth-child(4) :nth-child(3):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds^="6"] .digit:nth-child(5) :nth-child(3):before,
+[data-seconds^="6"] .digit:nth-child(5) :nth-child(3):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds$="6"] .digit:nth-child(6) :nth-child(3):before,
+[data-seconds$="6"] .digit:nth-child(6) :nth-child(3):after { opacity: 0.12; transform: translateZ(-4vmax); }
+
+/* ====== 数字 7 ====== */
+[data-hours$="7"] .digit:nth-child(2) :nth-child(1):before,
+[data-hours$="7"] .digit:nth-child(2) :nth-child(1):after,
+[data-hours$="7"] .digit:nth-child(2) :nth-child(4):before,
+[data-hours$="7"] .digit:nth-child(2) :nth-child(4):after,
+[data-hours$="7"] .digit:nth-child(2) :nth-child(5):before,
+[data-hours$="7"] .digit:nth-child(2) :nth-child(5):after,
+[data-hours$="7"] .digit:nth-child(2) :nth-child(6):before,
+[data-hours$="7"] .digit:nth-child(2) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes^="7"] .digit:nth-child(3) :nth-child(1):before,
+[data-minutes^="7"] .digit:nth-child(3) :nth-child(1):after,
+[data-minutes^="7"] .digit:nth-child(3) :nth-child(4):before,
+[data-minutes^="7"] .digit:nth-child(3) :nth-child(4):after,
+[data-minutes^="7"] .digit:nth-child(3) :nth-child(5):before,
+[data-minutes^="7"] .digit:nth-child(3) :nth-child(5):after,
+[data-minutes^="7"] .digit:nth-child(3) :nth-child(6):before,
+[data-minutes^="7"] .digit:nth-child(3) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes$="7"] .digit:nth-child(4) :nth-child(1):before,
+[data-minutes$="7"] .digit:nth-child(4) :nth-child(1):after,
+[data-minutes$="7"] .digit:nth-child(4) :nth-child(4):before,
+[data-minutes$="7"] .digit:nth-child(4) :nth-child(4):after,
+[data-minutes$="7"] .digit:nth-child(4) :nth-child(5):before,
+[data-minutes$="7"] .digit:nth-child(4) :nth-child(5):after,
+[data-minutes$="7"] .digit:nth-child(4) :nth-child(6):before,
+[data-minutes$="7"] .digit:nth-child(4) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds^="7"] .digit:nth-child(5) :nth-child(1):before,
+[data-seconds^="7"] .digit:nth-child(5) :nth-child(1):after,
+[data-seconds^="7"] .digit:nth-child(5) :nth-child(4):before,
+[data-seconds^="7"] .digit:nth-child(5) :nth-child(4):after,
+[data-seconds^="7"] .digit:nth-child(5) :nth-child(5):before,
+[data-seconds^="7"] .digit:nth-child(5) :nth-child(5):after,
+[data-seconds^="7"] .digit:nth-child(5) :nth-child(6):before,
+[data-seconds^="7"] .digit:nth-child(5) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds$="7"] .digit:nth-child(6) :nth-child(1):before,
+[data-seconds$="7"] .digit:nth-child(6) :nth-child(1):after,
+[data-seconds$="7"] .digit:nth-child(6) :nth-child(4):before,
+[data-seconds$="7"] .digit:nth-child(6) :nth-child(4):after,
+[data-seconds$="7"] .digit:nth-child(6) :nth-child(5):before,
+[data-seconds$="7"] .digit:nth-child(6) :nth-child(5):after,
+[data-seconds$="7"] .digit:nth-child(6) :nth-child(6):before,
+[data-seconds$="7"] .digit:nth-child(6) :nth-child(6):after { opacity: 0.12; transform: translateZ(-4vmax); }
+
+/* ====== 数字 8 (全部显示，无隐藏段) ====== */
+
+/* ====== 数字 9 ====== */
+[data-hours$="9"] .digit:nth-child(2) :nth-child(5):before,
+[data-hours$="9"] .digit:nth-child(2) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes^="9"] .digit:nth-child(3) :nth-child(5):before,
+[data-minutes^="9"] .digit:nth-child(3) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-minutes$="9"] .digit:nth-child(4) :nth-child(5):before,
+[data-minutes$="9"] .digit:nth-child(4) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds^="9"] .digit:nth-child(5) :nth-child(5):before,
+[data-seconds^="9"] .digit:nth-child(5) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
+[data-seconds$="9"] .digit:nth-child(6) :nth-child(5):before,
+[data-seconds$="9"] .digit:nth-child(6) :nth-child(5):after { opacity: 0.12; transform: translateZ(-4vmax); }
 
 /* ==================== 左侧按钮区 ==================== */
 
@@ -335,19 +672,29 @@ body {
 
   .top-section {
     position: relative;
-    height: 30vh;
-    min-height: 200px;
+    height: 25vh;
+    min-height: 180px;
   }
 
-  .maxtitle-text {
-    font-size: clamp(24px, 8vw, 48px);
+  .digit {
+    height: 10vmin;
+    width: 5vmin;
+    margin: 0 0.4rem;
   }
 
-  .minititle-text {
-    font-size: clamp(12px, 3.5vw, 18px);
-    margin-left: 28vw;
-    margin-top: 5vh;
+  .digit:nth-child(2), .digit:nth-child(4) {
+    margin-right: 1.5vmax;
   }
+
+  .digit:nth-child(2):before, .digit:nth-child(2):after,
+  .digit:nth-child(4):before, .digit:nth-child(4):after {
+    width: 0.5vmax;
+    height: 0.5vmax;
+    left: calc(100% + 1vmax);
+  }
+
+  .line:nth-child(2n-1) { width: 0.35vmin; }
+  .line:nth-child(2n) { height: 0.35vmin; }
 
   .left-section {
     position: relative;
