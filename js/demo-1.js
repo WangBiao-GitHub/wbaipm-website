@@ -22,10 +22,10 @@
 
         // create points
         points = [];
-        for(var x = 0; x < width; x = x + width/35) {
-            for(var y = 0; y < height; y = y + height/35) {
-                var px = x + Math.random()*width/35;
-                var py = y + Math.random()*height/35;
+        for(var x = 0; x < width; x = x + width/175) {
+            for(var y = 0; y < height; y = y + height/175) {
+                var px = x + Math.random()*width/175;
+                var py = y + Math.random()*height/175;
                 var p = {x: px, originX: px, y: py, originY: py };
                 points.push(p);
             }
@@ -117,13 +117,13 @@
             ctx.clearRect(0,0,width,height);
             for(var i in points) {
                 // detect points in range
-                if(Math.abs(getDistance(target, points[i])) < 1500) {
+                if(Math.abs(getDistance(target, points[i])) < 300) {
                     points[i].active = 0.25;
                     points[i].circle.active = 0.5;
-                } else if(Math.abs(getDistance(target, points[i])) < 6000) {
+                } else if(Math.abs(getDistance(target, points[i])) < 1200) {
                     points[i].active = 0.08;
                     points[i].circle.active = 0.2;
-                } else if(Math.abs(getDistance(target, points[i])) < 12000) {
+                } else if(Math.abs(getDistance(target, points[i])) < 2400) {
                     points[i].active = 0.02;
                     points[i].circle.active = 0.06;
                 } else {
@@ -139,7 +139,7 @@
     }
 
     function shiftPoint(p) {
-        TweenLite.to(p, 1+1*Math.random(), {x:p.originX-50+Math.random()*100,
+        TweenLite.to(p, 5+5*Math.random(), {x:p.originX-50+Math.random()*100,
             y: p.originY-50+Math.random()*100, ease:Circ.easeInOut,
             onComplete: function() {
                 shiftPoint(p);
