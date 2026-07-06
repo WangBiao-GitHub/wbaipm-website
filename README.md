@@ -36,3 +36,65 @@ Wallpaper Engine 有两种壁纸类型：
 - GitHub 单文件限制 **100MB**
 - 超过需使用 **Git LFS**
 - `scene.pkg` 通常很大（100MB+），不适合放在 GitHub 上
+
+## 版本控制规范
+
+每次修改代码都要打标签，方便随时回溯到任意版本。
+
+### 每次修改的工作流
+
+```bash
+# 1. 修改代码
+# 2. 暂存并提交
+git add -A
+git commit -m "描述这次改了什么"
+
+# 3. 打标签（递增版本号）
+git tag -a v1.1 -m "简要说明这个版本的内容"
+
+# 4. 推送代码和标签
+git push origin main
+git push origin v1.1
+```
+
+### 版本号规则
+
+| 类型 | 示例 | 场景 |
+|------|------|------|
+| 大版本 | `v1.0`, `v2.0` | 整体重构、重大改版 |
+| 小迭代 | `v1.1`, `v1.2` | 增删功能、调整样式 |
+| 修复 | `v1.1.1` | 修 bug、小调整 |
+
+### 回溯版本
+
+```bash
+# 查看所有历史版本
+git tag -l
+
+# 回到指定版本
+git checkout v1.0
+
+# 把 main 分支永久恢复到某个版本
+git checkout main
+git reset --hard v1.0
+git push --force origin main
+
+# 基于旧版本开新分支（推荐，不影响 main）
+git checkout -b 基于v1.0修改 v1.0
+```
+
+### 现有版本
+
+| 标签 | 说明 |
+|------|------|
+| `v1.0-neon-clock` | 7 段数码管 3D 霓虹时钟 + Canvas 粒子连线背景 |
+
+### 常用命令速查
+
+| 操作 | 命令 |
+|------|------|
+| 查看提交历史 | `git log --oneline` |
+| 查看标签列表 | `git tag -l` |
+| 查看标签详情 | `git show v1.0` |
+| 删除本地标签 | `git tag -d v1.0` |
+| 查看当前状态 | `git status` |
