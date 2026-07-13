@@ -34,8 +34,7 @@ yarn-error.log*
 # vercel
 .vercel
 
-# openai / claude config
-.openai/
+# claude config
 .claude/
 
 # typescript
