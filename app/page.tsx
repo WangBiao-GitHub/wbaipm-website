@@ -84,6 +84,14 @@ export default function Home() {
     let frame = 0;
     let heroVisible = true;
     let pointerCalibrated = false;
+    let idleFrames = 0;
+    const IDLE_TIMEOUT = 120; // ~2s at 60fps — pause RAF when cursor is still
+    // Higher responsiveness: larger step + faster easing for a snappier arm
+    const MAX_STEP = 12;       // was 4.5 — now follows cursor ~2.7× faster
+    const BASE_EASING = 0.16;  // was 0.055 — tighter tracking, less float
+    const DEAD_ZONE = 0.08;    // was 0.12
+    const EMIT_THRESHOLD = 0.25; // was 0.35
+
     const move = (e: PointerEvent) => {
       if (!e.isTrusted || !interactiveRef.current) return;
       if (!pointerCalibrated) {
@@ -94,18 +102,20 @@ export default function Home() {
       }
       target.x = e.clientX;
       target.y = e.clientY;
+      idleFrames = 0; // restart idle countdown on pointer move
+      if (!frame) frame = requestAnimationFrame(relay); // restart loop if paused
     };
     const trackHero = () => { heroVisible = window.scrollY < window.innerHeight * 1.05; };
     const relay = () => {
       const dx = target.x - current.x;
       const dy = target.y - current.y;
       const distance = Math.hypot(dx, dy);
-      const maxStep = 4.5;
-      const easing = distance > 0 ? Math.min(.055, maxStep / distance) : 0;
-      current.x += Math.abs(dx) < .12 ? dx : dx * easing;
-      current.y += Math.abs(dy) < .12 ? dy : dy * easing;
+      const easing = distance > 0 ? Math.min(BASE_EASING, MAX_STEP / distance) : 0;
+      current.x += Math.abs(dx) < DEAD_ZONE ? dx : dx * easing;
+      current.y += Math.abs(dy) < DEAD_ZONE ? dy : dy * easing;
+
       const canvas = stageRef.current?.querySelector("canvas");
-      const movedEnough = Math.hypot(current.x - emitted.x, current.y - emitted.y) > .35;
+      const movedEnough = Math.hypot(current.x - emitted.x, current.y - emitted.y) > EMIT_THRESHOLD;
       if (canvas && heroVisible && interactiveRef.current && pointerCalibrated && movedEnough) {
         emitted.x = current.x;
         emitted.y = current.y;
@@ -118,6 +128,17 @@ export default function Home() {
           isPrimary: true,
         }));
       }
+
+      // Pause the animation loop when idle to save GPU cycles
+      if (distance < 0.15 && movedEnough === false) {
+        idleFrames++;
+        if (idleFrames > IDLE_TIMEOUT) {
+          frame = 0;
+          return; // stop looping until next pointermove
+        }
+      } else {
+        idleFrames = 0;
+      }
       frame = requestAnimationFrame(relay);
     };
     window.addEventListener("pointermove", move, { passive: true, capture: true });
@@ -127,7 +148,7 @@ export default function Home() {
     return () => {
       window.removeEventListener("pointermove", move, { capture: true });
       window.removeEventListener("scroll", trackHero);
-      cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
     };
   }, []);
 
@@ -160,8 +181,8 @@ export default function Home() {
       <section className="hero" id="top">
         <div className="ambient-grid" /><div className="orange-glow" />
         <div className={`portrait-sequence ${introComplete ? "is-complete" : "is-drawing"}`}>
-          <img className="portrait-line" src="/portrait-original.png" alt="" aria-hidden="true" />
-          <img className="portrait-real" src="/portrait-original.png" alt="由 AI 身份重构系统生成的产品经理数字肖像" />
+          <img className="portrait-line" src="/portrait-original.png" alt="" aria-hidden="true" decoding="async" />
+          <img className="portrait-real" src="/portrait-original.png" alt="由 AI 身份重构系统生成的产品经理数字肖像" decoding="async" />
           <div className="portrait-pixels" aria-hidden="true" />
           {!introComplete && <><div className="holo-scanner" aria-hidden="true"><i /><i /></div><div className="identity-rings" aria-hidden="true"><i /><i /><i /></div><div className="data-rain" aria-hidden="true" /></>}
         </div>
