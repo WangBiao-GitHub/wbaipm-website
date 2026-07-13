@@ -1,15 +1,4 @@
 {
-  "framework": null,
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist/client",
-  "functions": {
-    "api/server.js": {
-      "includeFiles": "dist/**",
-      "memory": 512
-    }
-  },
-  "routes": [
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/api/server" }
-  ]
+  "framework": "nextjs",
+  "buildCommand": "next build"
 }
